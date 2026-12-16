@@ -264,6 +264,7 @@ import functools
 import types
 from typing import ClassVar
 from inspect import Parameter, Signature, get_annotations, getattr_static, signature
+from dataclasses import KW_ONLY, fields, field
 
 _POSITIONAL = (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD)
 _NAMED = (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY)
@@ -591,7 +592,8 @@ def _accept_extra_kwargs(cls, init, arg_order=None):
     return __init__
 
 
-def dataclass(cls=None, /, *, arg_order=None, exclude=None, **options):
+##def dataclass(cls=None, /, *, arg_order=None, exclude=None, **options):
+def dataclass(cls=None, /, *, arrange=None, exclude=None, **options):
     """Drop-in replacement for dataclasses.dataclass whose __init__ accepts extra kwargs.
 
     arg_order: names of __init__ arguments to put first, as positional, in that order.
@@ -615,13 +617,13 @@ def dataclass(cls=None, /, *, arg_order=None, exclude=None, **options):
         cls.__excluded_fields__ = frozenset(removed)
         init = cls.__dict__.get("__init__")
         if init is None:
-            if arg_order:
+            if arrange: #arg_order:
                 raise TypeError(f"{cls.__qualname__}: arg_order needs the class to have "
                                 "its own __init__ (don't pass init=False)")
             return cls  # inherits its parent's already-wrapped __init__
         if hasattr(init, "__effective_signature__"):
             return cls
-        cls.__init__ = _accept_extra_kwargs(cls, init, arg_order)
+        cls.__init__ = _accept_extra_kwargs(cls, init, arrange)#arg_order)
         return cls
 
     # Supports both @dataclass and @dataclass(...)
